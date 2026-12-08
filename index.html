@@ -120,6 +120,62 @@ kbd{border:1.5px solid var(--muted);border-bottom-width:3.5px;padding:0 6px;bord
 .needle{position:absolute;top:0;bottom:0;width:6px;background:var(--red);left:0;border-radius:3px;
   box-shadow:0 0 0 1.5px rgba(43,33,24,.6)}
 
+/* Road ride time trial */
+.ride{position:absolute;inset:0;z-index:6;display:none;flex-direction:column;gap:9px;padding:12px;
+  line-height:1.3;color:#fffaf0;
+  background:linear-gradient(180deg,#2e4a73 0,#7a5a7e 34%,#e8906a 58%,#f7c873 74%,#8a5a3b 100%)}
+.ride.on{display:flex}
+.ride-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ride-title{font-family:"VT323",monospace;font-size:26px;letter-spacing:.04em;margin-right:auto;
+  text-shadow:0 2px 0 rgba(43,33,24,.55)}
+.ride-close{margin-left:auto;min-height:36px}
+.ride-stage{position:relative;flex:1;min-height:0;border:2px solid rgba(58,44,30,.85);
+  border-radius:14px;overflow:hidden;box-shadow:0 12px 28px rgba(43,26,12,.35)}
+#rideCanvas{width:100%;height:100%;display:block}
+.ride-bottom{display:flex;gap:12px;align-items:center}
+.cadence-wrap{flex:1;min-width:0}
+.cadence-label{display:flex;justify-content:space-between;gap:10px;
+  font-family:"VT323",monospace;font-size:19px;letter-spacing:.03em;margin-bottom:4px;
+  text-shadow:0 1.5px 0 rgba(43,33,24,.6)}
+#rideFeedback{color:#ffe9b8;text-align:right}
+.cadence{height:26px;border:2px solid var(--line);border-radius:13px;position:relative;overflow:hidden;
+  background:linear-gradient(90deg,#e8e0cc 0 58%,#7fb069 58% 76%,#e8e0cc 76% 100%);
+  transition:box-shadow .15s ease}
+.cadence.good{box-shadow:0 0 0 3px #7fb069,0 0 18px rgba(127,176,105,.95)}
+.cadence.bad{box-shadow:0 0 0 3px var(--red)}
+.cadence-marker{position:absolute;top:0;bottom:0;width:7px;background:var(--red);left:0;
+  border-radius:3px;box-shadow:0 0 0 1.5px rgba(43,33,24,.6)}
+#pedalBtn{font-size:28px;padding:12px 26px;border-radius:14px;touch-action:manipulation;
+  user-select:none;-webkit-user-select:none}
+.ride-panel{position:absolute;inset:0;z-index:2;display:grid;place-items:center;padding:14px;
+  background:rgba(32,24,16,.38)}
+.ride-panel[hidden]{display:none}
+.ride-card{max-width:540px;width:100%;background:linear-gradient(180deg,var(--panel),var(--panel2));
+  color:var(--ink);border:2px solid var(--line);border-radius:16px;
+  box-shadow:var(--card-shadow),var(--inset);padding:18px 20px;text-align:center;
+  max-height:100%;overflow:auto}
+.ride-card h3{margin:0 0 8px;font-size:clamp(22px,4vw,30px);letter-spacing:-.01em}
+.ride-card p{margin:0 0 14px;line-height:1.6}
+.ride-card .actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+@media (max-width:560px){
+  .ride{padding:8px;gap:6px}
+  .ride-title{display:none}
+  .ride-top{flex-wrap:nowrap;gap:6px}
+  .ride .chip{font-size:14px;padding:4px 8px;white-space:nowrap}
+  #rideBestChip{display:none}
+  .ride-close{padding:4px 9px;font-size:16px;min-height:32px}
+  .cadence-label{font-size:15px}
+  .cadence{height:20px}
+  #pedalBtn{font-size:21px;padding:9px 16px}
+  .ride-bottom{gap:8px}
+  .ride-panel{padding:8px}
+  .ride-card{padding:10px 12px}
+  .ride-card h3{font-size:19px;margin-bottom:4px}
+  .ride-card p{font-size:12.5px;line-height:1.4;margin-bottom:8px}
+  .ride-card .pixbtn{font-size:17px;padding:5px 12px;min-height:34px}
+}
+@media (prefers-reduced-motion: reduce){ .cadence{transition:none} }
+
 /* Quests + achievements */
 .panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px;margin-top:22px}
 .panel{background:linear-gradient(180deg,var(--panel),var(--panel2));border:2px solid var(--line);
@@ -243,6 +299,36 @@ footer a{padding:6px 0}
       <span class="chip" id="timeChip">⏱ 0:00</span>
     </div>
     <div class="prompt" id="prompt">Alarm’s going off. Press F — or tap the room.</div>
+    <div class="ride" id="rideOverlay" role="dialog" aria-label="Road ride time trial">
+      <div class="ride-top">
+        <span class="ride-title">🚲 ROAD RIDE · TIME TRIAL</span>
+        <span class="chip" id="rideSpeed">0 km/h</span>
+        <span class="chip" id="rideDist">0 m</span>
+        <span class="chip" id="rideTime">⏱ 20.0</span>
+        <span class="chip" id="rideBestChip">BEST 0 m</span>
+        <button class="pixbtn small ghost ride-close" id="rideClose" type="button">✕ Back</button>
+      </div>
+      <div class="ride-stage">
+        <canvas id="rideCanvas" width="960" height="360" aria-label="William riding his road bike at dawn while a small wolf runs alongside"></canvas>
+      </div>
+      <div class="ride-panel" id="ridePanel">
+          <div class="ride-card">
+            <h3 id="ridePanelTitle">Road ride — 20-second time trial</h3>
+            <p id="ridePanelText"></p>
+            <div class="actions">
+              <button class="pixbtn" id="rideStartBtn" type="button">▶ Start ride</button>
+              <button class="pixbtn alt" id="rideBackBtn" type="button">Back to room</button>
+            </div>
+          </div>
+      </div>
+      <div class="ride-bottom">
+        <div class="cadence-wrap">
+          <div class="cadence-label"><span>PEDAL IN THE GREEN</span><span id="rideFeedback" aria-live="polite"></span></div>
+          <div class="cadence" id="cadence"><div class="cadence-marker" id="cadenceMarker"></div></div>
+        </div>
+        <button class="pixbtn" id="pedalBtn" type="button">🚲 PEDAL</button>
+      </div>
+    </div>
   </div>
 
   <div class="controls">
@@ -270,7 +356,7 @@ footer a{padding:6px 0}
     <span class="tag" id="dlgTag">SPROUL HALL · MORNING</span>
     <h2 id="dlgTitle">Someone’s still asleep…</h2>
     <p id="dlgBody">This is William’s dorm room at UCLA — bunk bed, a desk that has seen things, a bike that barely fits, and a very small wolf. Wake him up, then walk around: every piece of furniture is a piece of the résumé.</p>
-    <p class="meta" id="dlgMeta">Tip: 6 hidden ✦ secrets, 10 achievements, one probability quiz, and a Konami code. The wolf knows. The wolf will not tell you.</p>
+    <p class="meta" id="dlgMeta">Tip: 6 hidden ✦ secrets, 11 achievements, one probability quiz, and a Konami code. The wolf knows. The wolf will not tell you.</p>
     <div class="meter" id="meter"><div class="needle" id="needle"></div></div>
     <div class="actions" id="dlgActions"></div>
   </section>
@@ -314,6 +400,7 @@ footer a{padding:6px 0}
   <section class="devlog">
     <h2>Dev log — this room is a living project</h2>
     <ul>
+      <li>v2.1 — Road ride time trial at the bike stop: pedal in rhythm, chase 500 m, new Road Warrior achievement.</li>
       <li>v2.0 — EVERYTHING update: jump + double-jump, sprint, pet &amp; fetch with the wolf, coffee boosts, day/night + rain/snow, chiptune music &amp; sound effects, probability quiz, animated door-hoop shots, XP + levels, 10 achievements, quest log, speedrun timer, typewriter dialogue, a working terminal (try `sudo hire william`), Konami party mode, matrix rain, CRT mode, postcard export.</li>
       <li>v1.1 — full pixel-art room repaint, new character + wolf sprites, avatar ID card, polished HUD.</li>
       <li>v1.0 — Sproul dorm: wake-up intro, walkable room, 8 furniture stories, 6 secrets, door-hoop mini-game, wolf companion.</li>
@@ -323,7 +410,7 @@ footer a{padding:6px 0}
   </section>
 
   <footer>
-    <span>© William Wang · Sproul edition v2.0</span>
+    <span>© William Wang · Sproul edition v2.1</span>
     <a href="mailto:tianxinwang2006@g.ucla.edu">Email</a>
     <a href="https://linkedin.com/in/tianxinwang2006" target="_blank" rel="noopener">LinkedIn</a>
     <a href="https://hellotianxin.com" target="_blank" rel="noopener">hellotianxin.com</a>
@@ -400,7 +487,7 @@ const state = {
   coffee: 18, sleep: 41, prob: 82,
   shots: 0, makes: 0, streak: 0, meterOn: false, meterT: 0, meterP: 0,
   xp: 0, level: 1, ach: {}, pets: 0, coffees: 0, fetches: 0,
-  quizRight: 0, quizStreak: 0,
+  quizRight: 0, quizStreak: 0, rideBest: 0,
   phase: 0, weather: 0, partyUntil: 0, matrixUntil: 0, shake: 0, boostUntil: 0,
   startAt: 0, elapsed: 0, tourDone: false, termOpened: false,
   wolfSay: '', wolfSayUntil: 0, lastEvent: 0,
@@ -459,7 +546,8 @@ const ACHS=[
  {id:'fetch',icon:'🎾',name:'Fetch Master',desc:'Complete 3 games of fetch'},
  {id:'quiz',icon:'🧠',name:'Prob. Brain',desc:'Answer 5 probability questions right'},
  {id:'coffee',icon:'☕',name:'Caffeinated',desc:'Drink 3 coffees'},
- {id:'konami',icon:'🪩',name:'Party Animal',desc:'Enter the Konami code (↑↑↓↓←→←→BA)'}
+ {id:'konami',icon:'🪩',name:'Party Animal',desc:'Enter the Konami code (↑↑↓↓←→←→BA)'},
+ {id:'road',icon:'🚲',name:'Road Warrior',desc:'Cover 500 m in a single road-ride time trial'}
 ];
 
 const QUESTS=[
@@ -471,7 +559,8 @@ const QUESTS=[
  {id:'q_wolf',label:'Pet the wolf 5 times',test: () => state.pets>=5},
  {id:'q_fetch',label:'Play fetch 3 times',test: () => state.fetches>=3},
  {id:'q_night',label:'See the room at night',test: () => state.phase===3},
- {id:'q_term',label:'Open the dorm terminal (` key)',test: () => state.termOpened}
+ {id:'q_term',label:'Open the dorm terminal (` key)',test: () => state.termOpened},
+ {id:'q_ride',label:'Ride 500 m in one time trial',test: () => state.rideBest>=500}
 ];
 
 /* ---------- audio: chiptune fx + lo-fi loop ---------- */
@@ -707,15 +796,16 @@ const WOLF_LEGS_B=[".......KFFK....KFFK.............","........KFFK.KFFK........
 "........KFFKKFFK................",".......KfffKKfffK...............",".......KKKKK.KKKKK.............."];
 const SLEEPER=["....KKKKKK....","..KKHHHHHHKK..",".KHHSSSSSSHHK.",".KHSSSKKSSSK..","..KSSSSSSSSK..","...KKSSSSKK..."];
 
-function drawSprite(rows, cx, baselineY, scale, flip) {
+function drawSprite(rows, cx, baselineY, scale, flip, target) {
+  const c = target || ctx;
   const cols = Math.max(...rows.map(r => r.length));
   const x0 = cx - cols * scale / 2, y0 = baselineY - rows.length * scale;
   rows.forEach((row, r) => {
-    [...row].forEach((ch, c) => {
+    [...row].forEach((ch, ci) => {
       if (ch === '.') return;
-      ctx.fillStyle = PAL[ch] || '#f0f';
-      const cc = flip ? (cols - 1 - c) : c;
-      ctx.fillRect(x0 + cc * scale, y0 + r * scale, scale + 0.6, scale + 0.6);
+      c.fillStyle = PAL[ch] || '#f0f';
+      const cc = flip ? (cols - 1 - ci) : ci;
+      c.fillRect(x0 + cc * scale, y0 + r * scale, scale + 0.6, scale + 0.6);
     });
   });
 }
@@ -730,14 +820,15 @@ function drawText(txt, x, y, size, color, align = 'left') {
   ctx.fillText(txt, x, y);
   ctx.textAlign = 'left';
 }
-function roundedRect(x, y, w, h, r) {
-  ctx.beginPath();
-  ctx.moveTo(x + r, y);
-  ctx.arcTo(x + w, y, x + w, y + h, r);
-  ctx.arcTo(x + w, y + h, x, y + h, r);
-  ctx.arcTo(x, y + h, x, y, r);
-  ctx.arcTo(x, y, x + w, y, r);
-  ctx.closePath();
+function roundedRect(x, y, w, h, r, target) {
+  const c = target || ctx;
+  c.beginPath();
+  c.moveTo(x + r, y);
+  c.arcTo(x + w, y, x + w, y + h, r);
+  c.arcTo(x + w, y + h, x, y + h, r);
+  c.arcTo(x, y + h, x, y, r);
+  c.arcTo(x, y, x + w, y, r);
+  c.closePath();
 }
 
 /* Ambient bits: dust motes, stars, rain/snow, matrix columns. */
@@ -1116,6 +1207,7 @@ function openItem(it) {
   if (it.quiz) actions.push({ label: '🧠 Prob. Challenge', fn: startQuiz });
   if (it.id === 'desk') actions.push({ label: '☕ Refill coffee', fn: drinkCoffee });
   if (it.id === 'poster') actions.push({ label: '🐺 Pet the wolf', fn: petWolf });
+  if (it.id === 'bike') actions.push({ label: '🚲 Ride the bike', fn: openRide });
   let meta = it.meta;
   if (n === 8 && !state.tourDone) {
     state.tourDone = true;
@@ -1257,6 +1349,279 @@ function drinkCoffee() {
   renderQuests();
 }
 
+/* ---------- road ride time trial (bike stop) ---------- */
+const rideCanvas = $('rideCanvas'), rctx = rideCanvas.getContext('2d');
+const RIDE_SECONDS = 20, RIDE_GOAL = 500;
+const ride = {
+  active: false, running: false, time: RIDE_SECONDS, speed: 0, dist: 0,
+  marker: 0, lastPedalAt: 0, crank: 0, pulse: 0,
+};
+function rideHud() {
+  $('rideSpeed').textContent = `${Math.round(ride.speed)} km/h`;
+  $('rideDist').textContent = `${Math.floor(ride.dist)} m`;
+  $('rideTime').textContent = `⏱ ${Math.max(0, ride.time).toFixed(1)}`;
+  $('rideBestChip').textContent = `BEST ${state.rideBest} m`;
+}
+function openRide() {
+  if (!state.awake) wake();
+  state.targetX = null;
+  ride.active = true; ride.running = false;
+  ride.time = RIDE_SECONDS; ride.speed = 0; ride.dist = 0; ride.marker = 0;
+  $('rideOverlay').classList.add('on');
+  $('ridePanelTitle').textContent = 'Road ride — 20-second time trial';
+  $('ridePanelText').textContent =
+    'Road cycling since high school in Beijing, one small wolf in tow. ' +
+    'Tap PEDAL (or press Space) when the cadence marker crosses the green to build speed — ' +
+    'mistimed pedals slow you down. Chase 500 m in 20 seconds.' +
+    (state.rideBest > 0 ? ` Session best: ${state.rideBest} m.` : '');
+  $('rideStartBtn').textContent = '▶ Start ride';
+  $('rideFeedback').textContent = '';
+  $('cadenceMarker').style.left = '0px';
+  $('ridePanel').hidden = false;
+  rideHud();
+  drawRide(performance.now());
+}
+function closeRide() {
+  ride.active = false; ride.running = false;
+  $('rideOverlay').classList.remove('on');
+}
+function startRide() {
+  ride.running = true;
+  ride.time = RIDE_SECONDS; ride.speed = 34; ride.dist = 0;
+  ride.marker = 0; ride.lastPedalAt = 0;
+  $('ridePanel').hidden = true;
+  $('rideFeedback').textContent = 'Go!';
+  tone(660, .14, 'triangle', .07, 990);
+  rideHud();
+}
+function pedal() {
+  if (!ride.active || !ride.running) return;
+  const now = performance.now();
+  if (now - ride.lastPedalAt < 350) return; /* one pedal per cadence pass, no spamming */
+  ride.lastPedalAt = now;
+  ride.pulse = 1;
+  const cad = $('cadence');
+  cad.classList.remove('good', 'bad');
+  void cad.offsetWidth; /* restart the flash */
+  if (ride.marker >= 0.58 && ride.marker <= 0.76) {
+    const perfect = Math.abs(ride.marker - 0.67) <= 0.035;
+    ride.speed = Math.min(120, ride.speed + (perfect ? 19 : 15));
+    $('rideFeedback').textContent = perfect ? 'Perfect pedal!' : 'Good pedal!';
+    cad.classList.add('good');
+    tone(perfect ? 880 : 620 + ride.speed * 3, .14, 'triangle', .07, perfect ? 1320 : 900);
+  } else {
+    ride.speed = Math.max(10, ride.speed - 9);
+    $('rideFeedback').textContent = 'Mistimed — speed drops';
+    cad.classList.add('bad');
+    tone(210, .18, 'sawtooth', .05, 150);
+  }
+  setTimeout(() => cad.classList.remove('good', 'bad'), 220);
+  rideHud();
+}
+function finishRide() {
+  ride.running = false;
+  const total = Math.floor(ride.dist);
+  const bonus = total >= RIDE_GOAL ? 10 : 0;
+  const xp = 20 + bonus;
+  if (total > state.rideBest) state.rideBest = total;
+  addXP(xp);
+  if (total >= RIDE_GOAL) { unlock('road'); SFX.fanfare(); } else { SFX.coin(); }
+  $('ridePanelTitle').textContent =
+    total >= RIDE_GOAL ? '🏁 500 m — Road Warrior!' : '🏁 Time!';
+  $('ridePanelText').textContent =
+    `You covered ${total} m in ${RIDE_SECONDS} seconds. Session best: ${state.rideBest} m. ` +
+    `+${xp} XP${bonus ? ' (incl. +10 for 500 m+)' : ''}. ` +
+    (total >= RIDE_GOAL
+      ? 'The wolf is still catching up.'
+      : '500 m earns a +10 XP bonus.');
+  $('rideStartBtn').textContent = '↺ Ride again';
+  $('rideFeedback').textContent = '';
+  $('ridePanel').hidden = false;
+  rideHud();
+  renderQuests();
+}
+function updateRide(dt, t) {
+  if (!ride.active) return;
+  if (ride.running) {
+    const sec = dt / 1000;
+    ride.time -= sec;
+    ride.marker = (ride.marker + sec) % 1; /* one cadence sweep per second */
+    ride.speed = Math.max(0, ride.speed - (2.5 + ride.speed * 0.02) * sec);
+    ride.dist += ride.speed / 3.6 * sec;
+    ride.crank += dt * 0.012 * (ride.speed / 40);
+    if (ride.time <= 0) {
+      ride.time = 0;
+      rideHud();
+      finishRide();
+    }
+  }
+  ride.pulse = Math.max(0, ride.pulse - dt / 260);
+  $('cadenceMarker').style.left = `calc(${ride.marker * 100}% - 3px)`;
+  if (ride.running) rideHud();
+  drawRide(t);
+}
+function drawRide(t) {
+  const c = rctx, RW = 960, RH = 360, horizon = 282, wheelBottom = 326, bikeX = 400;
+  const sky = c.createLinearGradient(0, 0, 0, horizon);
+  sky.addColorStop(0, '#3a5a8c'); sky.addColorStop(.55, '#c97a72');
+  sky.addColorStop(1, '#f7c873');
+  c.fillStyle = sky; c.fillRect(0, 0, RW, RH);
+  const sunGlow = c.createRadialGradient(818, 66, 8, 818, 66, 130);
+  sunGlow.addColorStop(0, 'rgba(255,236,180,.95)');
+  sunGlow.addColorStop(1, 'rgba(255,200,120,0)');
+  c.fillStyle = sunGlow; c.fillRect(660, 0, 300, 220);
+  c.fillStyle = '#fff3d0';
+  c.beginPath(); c.arc(818, 66, 27, 0, Math.PI * 2); c.fill();
+  c.fillStyle = 'rgba(255,244,224,.75)';
+  for (let i = 0; i < 6; i++) {
+    const cx = ((i * 235 - ride.dist * 2 - t * 0.008) % 1120 + 1120) % 1120 - 80;
+    const cy = 40 + (i % 3) * 34;
+    c.beginPath();
+    c.ellipse(cx, cy, 44, 13, 0, 0, Math.PI * 2);
+    c.ellipse(cx + 30, cy + 5, 32, 10, 0, 0, Math.PI * 2);
+    c.fill();
+  }
+  /* Distant skyline, slow parallax. */
+  c.fillStyle = 'rgba(72,58,96,.62)';
+  const bOff = (ride.dist * 1.6) % 60;
+  for (let x = -bOff - 60; x < RW + 60; x += 60) {
+    const idx = Math.floor((ride.dist * 1.6 + x + bOff) / 60);
+    const bh = 46 + ((idx * 37) % 68 + 68) % 68;
+    c.fillRect(x + 4, horizon - bh, 48, bh);
+  }
+  c.fillStyle = 'rgba(255,233,184,.5)';
+  for (let x = -bOff - 60; x < RW + 60; x += 60) {
+    const idx = Math.floor((ride.dist * 1.6 + x + bOff) / 60);
+    if (((idx * 13) % 5 + 5) % 5 < 3) c.fillRect(x + 16, horizon - 34, 7, 9);
+    if (((idx * 29) % 5 + 5) % 5 < 2) c.fillRect(x + 32, horizon - 58, 7, 9);
+  }
+  /* Roadside grass + passing trees. */
+  c.fillStyle = '#7d9b57'; c.fillRect(0, horizon, RW, 16);
+  const tOff = (ride.dist * 9) % 150;
+  for (let x = -tOff - 40; x < RW + 60; x += 150) {
+    c.fillStyle = '#6e4525'; c.fillRect(x - 3, horizon - 26, 7, 30);
+    c.fillStyle = '#4d7a3f';
+    c.beginPath(); c.arc(x, horizon - 40, 24, 0, Math.PI * 2); c.fill();
+    c.beginPath(); c.arc(x - 18, horizon - 26, 16, 0, Math.PI * 2); c.fill();
+    c.beginPath(); c.arc(x + 18, horizon - 26, 16, 0, Math.PI * 2); c.fill();
+  }
+  /* Road strip. */
+  c.fillStyle = '#4a4250'; c.fillRect(0, horizon + 16, RW, RH - horizon - 16);
+  c.fillStyle = '#f2b705'; c.fillRect(0, horizon + 16, RW, 4);
+  c.fillStyle = '#ffe9b8';
+  const dOff = (ride.dist * 9) % 96;
+  for (let x = -dOff - 60; x < RW + 60; x += 96) c.fillRect(x, 340, 54, 7);
+  /* Distance signs every 100 m. */
+  const nextSign = Math.ceil((ride.dist + 1) / 100) * 100;
+  for (let m = nextSign; m < nextSign + 300; m += 100) {
+    const sx = bikeX + (m - ride.dist) * 9;
+    if (sx < -70 || sx > RW + 70) continue;
+    c.fillStyle = '#6e4525'; c.fillRect(sx - 3, horizon - 44, 6, 52);
+    c.fillStyle = m === RIDE_GOAL ? '#f2b705' : '#fffaf0';
+    roundedRect(sx - 34, horizon - 74, 68, 32, 7, c); c.fill();
+    c.strokeStyle = '#3a2c1e'; c.lineWidth = 2; c.stroke();
+    c.fillStyle = '#2b2118';
+    c.font = '22px VT323, monospace'; c.textAlign = 'center';
+    c.fillText(`${m}m`, sx, horizon - 51);
+    c.textAlign = 'left';
+  }
+  /* The wolf paces the first stretch, then falls behind. */
+  const wolfX = bikeX - 150 - Math.max(0, ride.dist - 130) * 1.4;
+  if (wolfX > -90) {
+    const wBob = ride.running && !reduced ? Math.abs(Math.sin(t / 95)) * 3 : 0;
+    c.fillStyle = 'rgba(43,26,12,.30)';
+    c.beginPath(); c.ellipse(wolfX, wheelBottom, 34, 7, 0, 0, Math.PI * 2); c.fill();
+    let wLegs = WOLF_LEGS_IDLE;
+    if (ride.running && !reduced) {
+      wLegs = [WOLF_LEGS_A, WOLF_LEGS_IDLE, WOLF_LEGS_B, WOLF_LEGS_IDLE][Math.floor(t / 130) % 4];
+    }
+    drawSprite(WOLF_BODY.concat(wLegs), wolfX, wheelBottom - wBob, 2.4, false, c);
+    if (ride.dist >= 130 && wolfX > 30) {
+      const bw = 176, bx = Math.max(8, wolfX - bw / 2), by = wheelBottom - 122;
+      c.fillStyle = 'rgba(255,250,240,.96)';
+      roundedRect(bx, by, bw, 34, 10, c); c.fill();
+      c.strokeStyle = '#3a2c1e'; c.lineWidth = 1.8; c.stroke();
+      c.beginPath();
+      c.moveTo(wolfX - 6, by + 34); c.lineTo(wolfX + 6, by + 34);
+      c.lineTo(wolfX, by + 45); c.closePath();
+      c.fillStyle = 'rgba(255,250,240,.96)'; c.fill(); c.stroke();
+      c.fillStyle = '#2b2118';
+      c.font = '21px VT323, monospace'; c.textAlign = 'center';
+      c.fillText('wait for me… woof!', bx + bw / 2, by + 23);
+      c.textAlign = 'left';
+    }
+  }
+  /* Speed lines at full gas. */
+  if (ride.speed > 72 && !reduced) {
+    c.strokeStyle = 'rgba(255,250,240,.4)'; c.lineWidth = 3; c.lineCap = 'round';
+    c.beginPath();
+    for (let i = 0; i < 6; i++) {
+      const lx = bikeX - 100 - ((t * 0.55 + i * 53) % 150);
+      const ly = wheelBottom - 96 + i * 15;
+      c.moveTo(lx, ly); c.lineTo(lx + 38, ly);
+    }
+    c.stroke();
+  }
+  /* William on the pixel road bike. */
+  const rear = { x: bikeX - 46, y: wheelBottom - 28 };
+  const front = { x: bikeX + 52, y: wheelBottom - 28 };
+  const bb = { x: bikeX + 2, y: wheelBottom - 30 };
+  const seat = { x: bikeX - 16, y: wheelBottom - 62 };
+  const head = { x: bikeX + 36, y: wheelBottom - 64 };
+  c.fillStyle = 'rgba(43,26,12,.32)';
+  c.beginPath(); c.ellipse(bikeX + 2, wheelBottom + 2, 72, 8, 0, 0, Math.PI * 2); c.fill();
+  const spoke = ride.dist * 1.9;
+  for (const hub of [rear, front]) {
+    c.strokeStyle = '#26202b'; c.lineWidth = 6;
+    c.beginPath(); c.arc(hub.x, hub.y, 27, 0, Math.PI * 2); c.stroke();
+    c.strokeStyle = '#d9d9d9'; c.lineWidth = 2;
+    c.beginPath(); c.arc(hub.x, hub.y, 22, 0, Math.PI * 2); c.stroke();
+    c.strokeStyle = 'rgba(230,230,230,.75)'; c.lineWidth = 1.6;
+    c.beginPath();
+    for (let k = 0; k < 6; k++) {
+      const a = spoke + k * Math.PI / 3;
+      c.moveTo(hub.x, hub.y);
+      c.lineTo(hub.x + Math.cos(a) * 22, hub.y + Math.sin(a) * 22);
+    }
+    c.stroke();
+    c.fillStyle = '#f2b705';
+    c.beginPath(); c.arc(hub.x, hub.y, 4, 0, Math.PI * 2); c.fill();
+  }
+  const seg = (a, b, color, width) => {
+    c.strokeStyle = color; c.lineWidth = width; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x, b.y); c.stroke();
+  };
+  seg(rear, seat, '#2774ae', 6);
+  seg(seat, head, '#f2b705', 6);
+  seg(head, front, '#2774ae', 6);
+  seg(head, bb, '#2774ae', 6);
+  seg(bb, rear, '#1b5987', 5);
+  seg(seat, bb, '#1b5987', 5);
+  seg({ x: seat.x - 11, y: seat.y - 3 }, { x: seat.x + 9, y: seat.y - 3 }, '#26202b', 6);
+  seg(head, { x: head.x + 4, y: head.y - 12 }, '#26202b', 5);
+  seg({ x: head.x - 4, y: head.y - 13 }, { x: head.x + 11, y: head.y - 10 }, '#26202b', 5);
+  const pedalA = { x: bb.x + Math.cos(ride.crank) * 14, y: bb.y + Math.sin(ride.crank) * 14 };
+  const pedalB = { x: bb.x - Math.cos(ride.crank) * 14, y: bb.y - Math.sin(ride.crank) * 14 };
+  seg(pedalA, pedalB, '#26202b', 4);
+  const bob = -ride.pulse * 3 + (ride.running && !reduced ? Math.sin(t / 120) * 1.2 : 0);
+  const hip = { x: bikeX - 14, y: seat.y + 2 + bob };
+  seg(hip, pedalB, '#232d44', 7);
+  seg(hip, pedalA, '#33415e', 7);
+  c.fillStyle = '#f7f2e7';
+  c.beginPath(); c.arc(pedalA.x, pedalA.y, 4.5, 0, Math.PI * 2); c.fill();
+  c.beginPath(); c.arc(pedalB.x, pedalB.y, 4.5, 0, Math.PI * 2); c.fill();
+  drawSprite(WILLIAM_BODY, bikeX - 8, seat.y + 8 + bob, 2.35, false, c);
+  const shoulder = { x: bikeX + 4, y: seat.y - 36 + bob };
+  const elbow = { x: bikeX + 22, y: seat.y - 26 + bob };
+  seg(shoulder, elbow, '#2774ae', 7);
+  seg(elbow, { x: head.x + 6, y: head.y - 11 }, '#f4c69c', 6);
+}
+on($('rideClose'), 'click', closeRide);
+on($('rideBackBtn'), 'click', closeRide);
+on($('rideStartBtn'), 'click', startRide);
+on($('pedalBtn'), 'pointerdown', e => { e.preventDefault(); pedal(); });
+on($('pedalBtn'), 'click', pedal); /* keyboard Enter; pointer clicks dedupe via pedal cooldown */
+
 /* ---------- phase / weather / postcard / party ---------- */
 function cyclePhase() {
   state.phase = (state.phase + 1) % 4;
@@ -1388,6 +1753,11 @@ function jump() {
 on(document, 'keydown', e => {
   if (e.target?.id === 'termIn') return;
   const k = e.key.toLowerCase();
+  if (ride.active) {
+    if (k === ' ' && ride.running) { pedal(); e.preventDefault(); }
+    else if (k === 'escape') closeRide();
+    return;
+  }
   if (k === KONAMI[konamiPos]) {
     if (++konamiPos === KONAMI.length) { konamiPos = 0; party(); }
   } else {
@@ -1637,6 +2007,8 @@ function loop(ts) {
     $('needle').style.left = `calc(${mp * 100}% - 3px)`;
     state.meterP = mp;
   }
+
+  if (ride.active) updateRide(dt, t);
 
   /* Render: one scale transform, everything below in logical units. */
   ctx.setTransform(VIEW.scale, 0, 0, VIEW.scale, 0, 0);
